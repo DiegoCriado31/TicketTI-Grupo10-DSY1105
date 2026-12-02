@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,8 +7,26 @@ plugins {
     id("com.google.devtools.ksp")/* procesador que lee tus anotaciones de Room (@Entity, @Dao, @Database) */
 }
 
+// Datos de la firma: se leen de keystore.properties (en la raíz, NO se sube a GitHub)
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.example.ticketti"
+
+    signingConfigs {
+        // Solo se crea si existe keystore.properties; sin él, el proyecto igual compila en debug
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
     compileSdk = 36
 
     defaultConfig {
@@ -21,6 +41,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

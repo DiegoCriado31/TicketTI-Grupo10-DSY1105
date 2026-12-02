@@ -223,9 +223,9 @@ fun SolicitudFormScreen(
                 readOnly = !puedeEditarDatos,
                 label = { Text("Título") },
                 leadingIcon = { Icon(Icons.Default.Title, contentDescription = null) },
-                isError = estado.tituloError != null,
+                isError = estado.errores.titulo != null,
                 supportingText = {
-                    estado.tituloError?.let {
+                    estado.errores.titulo?.let {
                         Text(text = it, color = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -240,9 +240,9 @@ fun SolicitudFormScreen(
                 label = { Text("Descripción") },
                 minLines = 3,
                 leadingIcon = { Icon(Icons.Default.Description, contentDescription = null) },
-                isError = estado.descripcionError != null,
+                isError = estado.errores.descripcion != null,
                 supportingText = {
-                    estado.descripcionError?.let {
+                    estado.errores.descripcion?.let {
                         Text(text = it, color = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -263,9 +263,9 @@ fun SolicitudFormScreen(
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuAbierto)
                     },
                     leadingIcon = { Icon(Icons.Default.Category, contentDescription = null) },
-                    isError = estado.categoriaError != null,
+                    isError = estado.errores.categoria != null,
                     supportingText = {
-                        estado.categoriaError?.let {
+                        estado.errores.categoria?.let {
                             Text(text = it, color = MaterialTheme.colorScheme.error)
                         }
                     },
@@ -302,9 +302,9 @@ fun SolicitudFormScreen(
                     )
                 },
                 leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },
-                isError = estado.servicioError != null,
+                isError = estado.errores.servicio != null,
                 supportingText = {
-                    estado.servicioError?.let {
+                    estado.errores.servicio?.let {
                         Text(text = it, color = MaterialTheme.colorScheme.error)
                     }
                 },
