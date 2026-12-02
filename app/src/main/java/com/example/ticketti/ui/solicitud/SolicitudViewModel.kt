@@ -131,19 +131,21 @@ class SolicitudViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Cambios de campos (limpian su error al escribir) ----
 
     fun onTituloChange(valor: String) {
-        _uiState.update { it.copy(titulo = valor, tituloError = null) }
+        _uiState.update { it.copy(titulo = valor, errores = it.errores.copy(titulo = null)) }
     }
 
     fun onDescripcionChange(valor: String) {
-        _uiState.update { it.copy(descripcion = valor, descripcionError = null) }
+        _uiState.update { it.copy(descripcion = valor, errores = it.errores.copy(descripcion = null)) }
     }
 
     fun onCategoriaChange(valor: String) {
-        _uiState.update { it.copy(categoria = valor, categoriaError = null, servicioError = null) }
+        _uiState.update {
+            it.copy(categoria = valor, errores = it.errores.copy(categoria = null, servicio = null))
+        }
     }
 
     fun onServicioChange(valor: String) {
-        _uiState.update { it.copy(servicio = valor, servicioError = null) }
+        _uiState.update { it.copy(servicio = valor, errores = it.errores.copy(servicio = null)) }
     }
 
     fun onEvidenciaChange(uri: String?) {
@@ -208,21 +210,16 @@ class SolicitudViewModel(app: Application) : AndroidViewModel(app) {
         if (_uiState.value.guardando) return
         val s = _uiState.value
 
-        val tituloError = if (s.titulo.isBlank()) "El título es obligatorio" else null
-        val descripcionError = if (s.descripcion.isBlank()) "La descripción es obligatoria" else null
-        val categoriaError = if (s.categoria.isBlank()) "Selecciona una categoría" else null
-        val servicioError = if (s.categoria in CATEGORIAS_CON_SERVICIO && s.servicio.isBlank())
-            "Indica el servicio relacionado" else null
+        val errores = SolicitudErrores(
+            titulo = if (s.titulo.isBlank()) "El título es obligatorio" else null,
+            descripcion = if (s.descripcion.isBlank()) "La descripción es obligatoria" else null,
+            categoria = if (s.categoria.isBlank()) "Selecciona una categoría" else null,
+            servicio = if (s.categoria in CATEGORIAS_CON_SERVICIO && s.servicio.isBlank())
+                "Indica el servicio relacionado" else null
+        )
 
-        if (tituloError != null || descripcionError != null || categoriaError != null || servicioError != null) {
-            _uiState.update {
-                it.copy(
-                    tituloError = tituloError,
-                    descripcionError = descripcionError,
-                    categoriaError = categoriaError,
-                    servicioError = servicioError
-                )
-            }
+        if (errores.hayErrores) {
+            _uiState.update { it.copy(errores = errores) }
             return
         }
 
